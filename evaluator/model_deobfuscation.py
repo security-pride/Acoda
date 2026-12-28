@@ -1,9 +1,15 @@
-
-from .utils import call_llm, extract_code_from_response
 import logging
+
+from llm import call_llm
+
+from .utils import extract_code_from_response
+
 logger = logging.getLogger(__name__)
 
-def deobfuscate_code(code, is_local=True, model_name="deepseek-coder:6.7B", lang="Python"):
+
+def deobfuscate_code(
+    code, is_local=True, model_name="deepseek-coder:6.7B", lang="Python"
+):
     # Create the prompt for deobfuscation
     prompt = f"""
 
@@ -49,11 +55,11 @@ def calculate_square_plus_two(x):
 
     role_prompt = f"You are a code deobfuscation expert. You help analyze and deobfuscate {lang} code to make it more readable and understandable."
 
-    response = call_llm(prompt, lang, role_prompt, model_name=model_name, is_local=is_local)
+    response = call_llm(
+        prompt, lang, role_prompt, model_name=model_name, is_local=is_local
+    )
 
     # Extract the deobfuscated code from the response
     deobfuscated_code = extract_code_from_response(response)
 
     return deobfuscated_code
-
-

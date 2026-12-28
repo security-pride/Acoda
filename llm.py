@@ -1,6 +1,5 @@
 import logging
 import subprocess
-from typing import Optional
 
 import keyring
 from openai import OpenAI
@@ -38,13 +37,16 @@ def _call_ollama(
     try:
         result = subprocess.run(
             cmd,
+            check=False,
             input=full_prompt,
             capture_output=True,
             text=True,
             timeout=timeout,
         )
         if result.returncode != 0:
-            logger.error("Ollama command failed with return code: %s", result.returncode)
+            logger.error(
+                "Ollama command failed with return code: %s", result.returncode
+            )
             logger.error("Stderr: %s", result.stderr)
             raise RuntimeError(f"Ollama command failed: {result.stderr}")
 
@@ -52,7 +54,9 @@ def _call_ollama(
         if not response:
             raise RuntimeError("Empty response from ollama command")
 
-        logger.info("Successfully got response from %s, length: %d", model_name, len(response))
+        logger.info(
+            "Successfully got response from %s, length: %d", model_name, len(response)
+        )
         logger.debug("Response: %s", response)
         return response
     except subprocess.TimeoutExpired:
@@ -70,7 +74,9 @@ def _call_api(prompt: str, role_prompt: str, model_name: str) -> str:
     )
 
     try:
-        logger.info("Calling API LLM %s with prompt length: %d", model_name, len(prompt))
+        logger.info(
+            "Calling API LLM %s with prompt length: %d", model_name, len(prompt)
+        )
         response = client.chat.completions.create(
             model=model_name,
             messages=[
@@ -92,7 +98,7 @@ def call_llm(
     prompt: str,
     lang: str = "Python",
     role_prompt: str = "",
-    model_name: Optional[str] = None,
+    model_name: str | None = None,
     is_local: bool = False,
     timeout: int = 600,
 ) -> str:

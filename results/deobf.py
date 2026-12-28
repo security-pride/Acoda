@@ -1,15 +1,69 @@
-def get_unique_elements(my_list):
-    return list(set(my_list))
+import operator as op
+import sys
+
+OPS = {
+    "+": op.add,
+    "-": op.sub,
+    "*": op.mul,
+    "<": op.lt,
+    "=": op.eq,
+}
 
 
-def test_get_unique_elements():
-    test_case1 = [1, 1, 1, 1, 1, 1, 1, 1]
-    test_case2 = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
-    correct_result1 = [1]
-    correct_result2 = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
-    assert get_unique_elements(test_case1) == correct_result1
-    assert get_unique_elements(test_case2) == correct_result2
+def parse_tokens(tokens):
+    token = tokens.pop(0)
+    if token == "(":
+        node = []
+        while tokens[0] != ")":
+            node.append(parse_tokens(tokens))
+        tokens.pop(0)
+        return node
+    return int(token) if token.lstrip("-").isdigit() else token
+
+
+def evaluate(expr, env):
+    if isinstance(expr, str):
+        return env[expr]
+    if isinstance(expr, int):
+        return expr
+
+    head, *args = expr
+
+    if head == "if":
+        return evaluate(args[1] if evaluate(args[0], env) else args[2], env)
+
+    if head == "define":
+        env[args[0]] = evaluate(args[1], env)
+        return None
+
+    if head == "lambda":
+        return lambda *values: evaluate(
+            args[1], env | dict(zip(args[0], values))
+        )
+
+    return evaluate(head, env)(*[evaluate(arg, env) for arg in args])
+
+
+def interpret(source):
+    tokens = source.replace("(", " (").replace(")", " )").split()
+    env = dict(OPS)
+    result = None
+
+    while tokens:
+        result = evaluate(parse_tokens(tokens), env)
+
+    return result
+
+
+def main():
+    for line in sys.stdin:
+        if not line.strip():
+            continue
+        try:
+            print(interpret(line), flush=True)
+        except Exception as e:
+            print(f"Errore: {type(e).__name__}: {e}", flush=True)
 
 
 if __name__ == "__main__":
-    test_get_unique_elements()
+    main()
